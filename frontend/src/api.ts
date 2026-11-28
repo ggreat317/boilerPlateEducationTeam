@@ -12,6 +12,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });
+  if (res.status === 204) return undefined as T;
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `Request failed: ${res.status}`);
   return data;
@@ -26,4 +27,18 @@ export function createExample(title: string) {
     method: 'POST',
     body: JSON.stringify({ title }),
   });
+}
+export type Workout = {
+  id: number
+  name: string
+  date: string
+  notes: string | null
+  created_at: string
+}
+
+export function createWorkout(name: string){
+  return request<Workout>('/api/workouts', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  })
 }

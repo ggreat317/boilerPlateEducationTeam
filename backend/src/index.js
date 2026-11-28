@@ -2,6 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import exampleRouter from './routes/example.js';
+import exercisesRouter from './routes/exercises.js';
+import workoutsRouter from './routes/workouts.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,10 +24,21 @@ app.get('/health', (req, res) => {
 
 // Routes
 app.use('/api/example', exampleRouter);
+app.use('/api/exercises', exercisesRouter);
+app.use('/api/workouts', workoutsRouter);
 
 // 404 for anything else
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
+});
+
+// error handler: ctaches anything that throws, always answers with JSON
+app.use((err, req, res, next) => {
+  console.error(err);
+  const status = err.status || 500;
+  res.status(status).json({
+    error: status === 500 ? 'Something went wrong': err.message,
+  });
 });
 
 app.listen(PORT, () => {
